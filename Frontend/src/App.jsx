@@ -22,8 +22,10 @@ export default function App() {
       {/* All sections render together on the root route ('/') */}
       <Route path="/" element={<Home />} />
 
-      {/* Login opens as a separate, dedicated page */}
-      <Route path="/login" element={<SignIn />} />
+      {/* Authentication routes: Sign In and Register share the dynamic toggle component */}
+      <Route path="/login" element={<SignIn initialMode="signin" />} />
+      <Route path="/signup" element={<SignIn initialMode="register" />} />
+      <Route path="/register" element={<SignIn initialMode="register" />} />
       
 
       {/* Fallback for any unknown route to home */}

@@ -149,7 +149,7 @@ export default function PlatformModules() {
         </div>
 
         {/* Showcase Container */}
-        <div className="ph-showcase">
+        <div className="ph-showcase ">
           {/* Mobile navigation header */}
           <div className="ph-mobile-nav">
             <button
