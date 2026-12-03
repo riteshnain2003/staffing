@@ -118,6 +118,14 @@ const Signup = ({ initialMode = 'signin' }) => {
 
   const watchedPassword = watch('password', '');
 
+  // If user already logged in, redirect straight to dashboard
+  useEffect(() => {
+    const storedAuth = localStorage.getItem('staffingos_auth');
+    if (storedAuth) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [navigate]);
+
   // Pre-load remembered email from localStorage if available
   useEffect(() => {
     const savedEmail = localStorage.getItem('staffingos_remembered_email');
@@ -192,11 +200,16 @@ const Signup = ({ initialMode = 'signin' }) => {
 
       const actionText = mode === 'register' ? 'account registered and authenticated' : 'signed in';
       setSuccessMessage(
-        `Success! You have ${actionText} via ${mockUser.provider} as ${mockUser.name} (${mockUser.email}).`
+        `Success! You have ${actionText} via ${mockUser.provider} as ${mockUser.name}. Redirecting to dashboard...`
       );
 
       // Persist authenticated state
       localStorage.setItem('staffingos_auth', JSON.stringify({ ...mockUser, token: 'mock-sso-token-staffingos-2026' }));
+
+      // Redirect directly to dashboard
+      setTimeout(() => {
+        navigate('/dashboard', { replace: true });
+      }, 700);
     } catch (err) {
       setServerError(`Authentication with ${provider === 'google' ? 'Google' : 'Outlook'} failed. Please try again.`);
     } finally {
@@ -218,31 +231,44 @@ const Signup = ({ initialMode = 'signin' }) => {
 
     try {
       // Simulate API call delay
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 800));
 
       if (mode === 'signin') {
         // Sign In Flow
-        setSuccessMessage(`Welcome back! Successfully logged into StaffingOS as ${formData.email}.`);
+        setSuccessMessage(`Welcome back! Successfully logged into StaffingOS. Redirecting to dashboard...`);
         localStorage.setItem(
           'staffingos_auth',
-          JSON.stringify({ email: formData.email, role: 'Admin', token: 'jwt-auth-session-demo' })
+          JSON.stringify({
+            name: formData.email.split('@')[0],
+            email: formData.email,
+            role: 'Agency Administrator',
+            agency: 'StaffingOS Partner Agency',
+            provider: 'StaffingOS Sign In',
+            token: 'jwt-auth-session-demo',
+          })
         );
       } else {
         // Register Flow
         setSuccessMessage(
-          `Account created successfully for ${formData.name}! Your ${formData.agencyName || 'Agency'} workspace is ready.`
+          `Account created successfully for ${formData.name}! Redirecting to dashboard...`
         );
         localStorage.setItem(
           'staffingos_auth',
           JSON.stringify({
             name: formData.name,
             email: formData.email,
-            agency: formData.agencyName,
-            role: formData.role,
+            agency: formData.agencyName || 'StaffingOS Agency Partner',
+            role: formData.role || 'Agency Admin',
+            provider: 'StaffingOS Direct Registration',
             token: 'jwt-register-session-demo',
           })
         );
       }
+
+      // Smooth redirect to dashboard
+      setTimeout(() => {
+        navigate('/dashboard', { replace: true });
+      }, 700);
     } catch (err) {
       setServerError(err.message || 'An unexpected error occurred. Please try again.');
     }

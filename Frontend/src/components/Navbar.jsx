@@ -27,6 +27,25 @@ export default function Navbar() {
   const [mobileSubmenu, setMobileSubmenu] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [authData, setAuthData] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('staffingos_auth') || 'null');
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      try {
+        setAuthData(JSON.parse(localStorage.getItem('staffingos_auth') || 'null'));
+      } catch {
+        setAuthData(null);
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -186,15 +205,24 @@ export default function Navbar() {
         <div className="hidden lg:flex items-center gap-3">
           <ThemeButton />
           <div className="w-px h-5 bg-white/30" />
-          <Link
-            to="/login"
-            className="text-white hover:text-yellow-100 text-sm font-medium px-4 py-2 rounded-lg border border-white hover:border-white/40 transition-colors"
-          >
-            Sign In
-          </Link>
+          {authData ? (
+            <Link
+              to="/dashboard"
+              className="bg-[#F6CF72] text-[#253455] font-bold text-sm px-4 py-2 rounded-lg hover:bg-[#e8b845] transition-all shadow-sm"
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              className="text-white hover:text-yellow-100 text-sm font-medium px-4 py-2 rounded-lg border border-white hover:border-white/40 transition-colors"
+            >
+              Sign In
+            </Link>
+          )}
           <a
             href="/#book"
-            className="bg-[#F6CF72] text-[#253455] font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-[#e8b845] transition-all duration-200 shadow-sm hover:shadow"
+            className="bg-white/10 hover:bg-white/20 text-white font-semibold text-sm px-5 py-2.5 rounded-lg border border-white/20 transition-all duration-200 shadow-sm"
           >
             Book a Call
           </a>
@@ -305,13 +333,23 @@ export default function Navbar() {
               <span className="text-black text-sm font-medium">Theme</span>
               <ThemeButton />
             </div>
-            <Link
-              to="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full text-center text-white py-2.5 rounded-lg border border-white/40 font-medium text-sm hover:bg-white/10"
-            >
-              Sign In
-            </Link>
+            {authData ? (
+              <Link
+                to="/dashboard"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full text-center bg-[#F6CF72] text-[#253455] py-2.5 rounded-lg font-bold text-sm shadow-sm"
+              >
+                Go to Dashboard
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full text-center text-white py-2.5 rounded-lg border border-white/40 font-medium text-sm hover:bg-white/10"
+              >
+                Sign In
+              </Link>
+            )}
             <a
               href="/#book"
               onClick={() => setMobileMenuOpen(false)}

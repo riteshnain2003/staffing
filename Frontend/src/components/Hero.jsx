@@ -24,7 +24,7 @@ export default function Hero() {
               <span className="text-[#F6CF72] text-md md:text-6xl"> 
                 <TypeAnimation
                   sequence={[
-                    'for modern staffing.',
+                    'for modern staffing',
                     2000, // Type hone ke baad 2 second rukega
                     '',   // Phir erase hokar khaali hoga
                     500,  // Khaali hone ke baad 0.5 second rukega, phir dobara type hoga

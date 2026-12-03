@@ -1,9 +1,20 @@
 import React from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Main from './components/Main';
 import SignIn from './components/Signup';
+import Dashboard from './components/Dashboard';
+import OAuthCallback from './components/OAuthCallback';
+
+// Protected Route Guard: checks for active authenticated session in localStorage
+function ProtectedRoute({ children }) {
+  const auth = localStorage.getItem('staffingos_auth');
+  if (!auth) {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+}
 
 // Home component: Renders all landing page sections on the same page
 function Home() {
@@ -26,7 +37,19 @@ export default function App() {
       <Route path="/login" element={<SignIn initialMode="signin" />} />
       <Route path="/signup" element={<SignIn initialMode="register" />} />
       <Route path="/register" element={<SignIn initialMode="register" />} />
-      
+
+      {/* OAuth Callback handler route for Google & Microsoft redirects */}
+      <Route path="/oauth/callback" element={<OAuthCallback />} />
+
+      {/* Agency Dashboard (Protected) */}
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
 
       {/* Fallback for any unknown route to home */}
       <Route path="*" element={<Home />} />
